@@ -31,18 +31,6 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="{{ get_url(path='@/_index.md') | safe }}" class="site-brand">{{ config.title }}</a>
-
-      {%- set cur_path = current_path | default(value="") -%}
-      <nav class="site-nav" aria-label="Primary">
-        <ul class="nav-list">
-          <li>
-            <a href="{{ get_url(path='@/_index.md') | safe }}" {% if cur_path == "/" %}aria-current="page"{% endif %}>Home</a>
-          </li>
-          <li>
-            <a href="{{ get_url(path='@/about/_index.md') | safe }}" {% if cur_path is starting_with("/about") %}aria-current="page"{% endif %}>About</a>
-          </li>
-        </ul>
-      </nav>
     </div>
   </header>
 

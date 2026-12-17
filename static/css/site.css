@@ -198,26 +198,10 @@ a:hover {
    Home — Positioning & Core Pillars
    ========================================================================== */
 
-.home-head {
-  padding-block: 0.25rem 2.25rem;
-  margin-block-end: 2.25rem;
-  border-block-end: 1px solid var(--rule);
-}
-
-.home-head .intro-title {
-  margin: 0;
-}
-
 .intro-block {
-  padding-block: 0.5rem 2.75rem;
+  padding-block: 0.25rem 2.5rem;
   margin-block-end: 2.5rem;
   border-block-end: 1px solid var(--rule);
-}
-
-.intro-block.about-intro {
-  border-block-end: 0;
-  margin-block-end: 0;
-  padding-block-end: 0;
 }
 
 .social-links {
@@ -250,8 +234,8 @@ a:hover {
 }
 
 .intro-title {
-  margin: 0 0 1.1rem;
-  max-inline-size: 28ch;
+  margin: 0 0 1.25rem;
+  max-inline-size: 32ch;
   font-size: clamp(1.9rem, 3.2vw, 2.45rem);
   font-weight: 500;
   line-height: 1.18;
@@ -261,10 +245,10 @@ a:hover {
 
 .intro-body {
   margin: 0 0 1.35rem;
-  max-inline-size: 62ch;
-  font-size: 1.08rem;
-  line-height: 1.72;
-  color: var(--ink-soft);
+  max-inline-size: 56ch;
+  font-size: clamp(1.15rem, 1.7vw, 1.3rem);
+  line-height: 1.65;
+  color: var(--ink);
 }
 
 .intro-links {
@@ -285,8 +269,8 @@ a:hover {
 
 .pillars-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
 }
 
 @media (max-width: 780px) {
@@ -1035,96 +1019,6 @@ a:hover {
 
 .related-block {
   margin-block-start: 3.25rem;
-}
-
-/* ==========================================================================
-   About Page
-   ========================================================================== */
-
-.about-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.5rem;
-}
-
-@media (min-width: 860px) {
-  .about-grid {
-    grid-template-columns: minmax(0, var(--prose-measure)) 17rem;
-    gap: 3.5rem;
-    align-items: start;
-  }
-}
-
-.about-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.colophon-box {
-  padding: 1.2rem 1.3rem;
-  background-color: var(--paper-bright);
-  border: 1px solid var(--rule);
-  border-block-start: 2px solid var(--rule-heavy);
-}
-
-.colophon-box-title {
-  margin: 0 0 0.85rem;
-  padding-block-end: 0.45rem;
-  border-block-end: 1px solid var(--rule);
-  font-size: 0.88rem;
-  font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-
-.contact-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.contact-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.contact-key {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
-
-.contact-list a {
-  font-size: 0.94rem;
-}
-
-.status-legend {
-  margin: 0;
-}
-
-.status-legend dt {
-  margin: 0.65rem 0 0.12rem;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--accent);
-}
-
-.status-legend dt:first-child {
-  margin-block-start: 0;
-}
-
-.status-legend dd {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.52;
-  color: var(--ink-soft);
 }
 
 /* ==========================================================================
