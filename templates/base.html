@@ -4,52 +4,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>{% block title %}{{ config.title }}{% endblock title %}</title>
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
-  <link rel="canonical" href="{% block canonical %}{{ current_url | safe }}{% endblock canonical %}">
+  <link rel="canonical" href="{% block canonical %}{{ current_url | default(value=config.base_url) | safe }}{% endblock canonical %}">
   <meta property="og:title" content="{% block og_title %}{{ config.title }}{% endblock og_title %}">
-  <meta property="og:description"
-    content="{% block og_description %}{{ config.description }}{% endblock og_description %}">
-  <meta property="og:url" content="{% block og_url %}{{ current_url | safe }}{% endblock og_url %}">
-  <meta property="og:type" content="website">
+  <meta property="og:description" content="{% block og_description %}{{ config.description }}{% endblock og_description %}">
+  <meta property="og:url" content="{% block og_url %}{{ current_url | default(value=config.base_url) | safe }}{% endblock og_url %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
   <link rel="preconnect" href="https://fonts.bunny.net">
-  <link href="https://fonts.bunny.net/css?family=inter:400,600,800|source-serif-4:400,400i,600,700" rel="stylesheet" />
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|newsreader:400,400i,500,600,700" rel="stylesheet">
+  <link rel="icon" href="{{ get_url(path='favicon.ico') | safe }}?v=2" sizes="any">
+  <link rel="icon" href="{{ get_url(path='favicon.svg') | safe }}?v=2" type="image/svg+xml">
+  <link rel="icon" href="{{ get_url(path='favicon-32x32.png') | safe }}?v=2" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ get_url(path='apple-touch-icon.png') | safe }}?v=2">
   <link rel="stylesheet" href="{{ get_url(path='css/site.css') | safe }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-    crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" crossorigin="anonymous"></script>
 </head>
 
-<body class="theme-retro">
+<body>
   <a href="#main" class="skip-link">Skip to content</a>
+
   <header class="site-header">
     <div class="header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="{{ get_url(path='@/axiomstosilicon/_index.md') | safe }}" class="site-title" {% if current_path is starting_with("/axiomstosilicon") %} aria-current="page" {%
-          endif %}>{{ config.title }}<span style="font-weight:normal">™</span></a>
+      <a href="{{ get_url(path='@/_index.md') | safe }}" class="site-brand">{{ config.title }}</a>
+
+      {%- set cur_path = current_path | default(value="") -%}
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li>
+            <a href="{{ get_url(path='@/_index.md') | safe }}" {% if cur_path == "/" %}aria-current="page"{% endif %}>Home</a>
+          </li>
+          <li>
+            <a href="{{ get_url(path='@/about/_index.md') | safe }}" {% if cur_path is starting_with("/about") %}aria-current="page"{% endif %}>About</a>
+          </li>
+        </ul>
       </nav>
     </div>
   </header>
+
   <main id="main" class="site-main">
     {% block content %}{% endblock content %}
   </main>
+
   <footer class="site-footer">
-    <p>
-      <a href="{{ config.extra.github }}">GitHub</a>
-      ·
-      <a href="{{ config.extra.linkedin }}">LinkedIn</a>
-      ·
-      <a href="{{ config.extra.email }}">Email</a>
-      ·
-      <a href="{{ get_url(path='sitemap.xml') | safe }}">Sitemap</a>
-    </p>
-    <p class="copyright">&copy; {{ now() | date(format="%Y") }} {{ config.extra.site_author }}</p>
+    <div class="footer-inner">
+      <span class="footer-colophon">&copy; {{ now() | date(format="%Y") }} {{ config.extra.site_author }}</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="icon-link" href="{{ config.extra.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+        </a>
+        <a class="icon-link" href="{{ config.extra.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+          <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
+          </svg>
+        </a>
+        <a href="{{ config.extra.email }}">Email</a>
+      </nav>
+    </div>
   </footer>
+
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
-      document.querySelectorAll("pre code[data-lang=\"mermaid\"]").forEach(function (code) {
+      document.querySelectorAll(".page-body > table").forEach(function (table, idx) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "table-wrapper";
+        wrapper.setAttribute("tabindex", "0");
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", "Table " + (idx + 1));
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      });
+
+      document.querySelectorAll('pre code[data-lang="mermaid"]').forEach(function (code) {
         var pre = code.parentElement;
         if (!pre) return;
         var diagram = document.createElement("div");
@@ -58,14 +90,27 @@
         pre.replaceWith(diagram);
       });
 
-      if (typeof mermaid !== "undefined") {
+      if (typeof mermaid !== "undefined" && document.querySelector(".mermaid")) {
         mermaid.initialize({
           startOnLoad: false,
-          theme: "dark",
+          theme: "base",
           securityLevel: "loose",
-          flowchart: { htmlLabels: true }
+          flowchart: { htmlLabels: true, curve: "linear" },
+          themeVariables: {
+            background: "#17181B",
+            primaryColor: "#1D1F24",
+            primaryTextColor: "#E8E3D9",
+            primaryBorderColor: "#524F48",
+            lineColor: "#878176",
+            secondaryColor: "#141518",
+            tertiaryColor: "#17181B",
+            fontFamily: "Newsreader, Georgia, serif",
+            fontSize: "14px"
+          }
         });
-        await mermaid.run({ querySelector: ".mermaid" });
+        try {
+          await mermaid.run({ querySelector: ".mermaid" });
+        } catch (e) {}
       }
 
       if (typeof renderMathInElement === "function") {
@@ -79,11 +124,11 @@
             { left: "\\begin{align}", right: "\\end{align}", display: true },
             { left: "\\begin{equation}", right: "\\end{equation}", display: true }
           ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
           throwOnError: false
         });
       }
 
-      // Active TOC highlighting scroll spy
       var tocLinks = document.querySelectorAll(".page-toc a");
       if (tocLinks.length > 0) {
         var headings = [];
@@ -100,36 +145,27 @@
                 linkMap.set(heading, link);
               }
             }
-          } catch (e) { }
+          } catch (e) {}
         });
 
         if (headings.length > 0) {
-          var threshold = 120; // px offset from top of viewport
-
+          var threshold = 110;
           function updateActiveToc() {
             var currentActive = null;
             for (var i = 0; i < headings.length; i++) {
-              var heading = headings[i];
-              var rect = heading.getBoundingClientRect();
-              if (rect.top <= threshold) {
-                currentActive = heading;
+              if (headings[i].getBoundingClientRect().top <= threshold) {
+                currentActive = headings[i];
               } else {
                 break;
               }
             }
-
             if (!currentActive && window.scrollY < 100) {
               currentActive = headings[0];
             }
-
             if (currentActive) {
-              var activeLink = linkMap.get(currentActive);
+              var activeHref = linkMap.get(currentActive).getAttribute("href");
               tocLinks.forEach(function (link) {
-                if (link === activeLink) {
-                  link.classList.add("active");
-                } else {
-                  link.classList.remove("active");
-                }
+                link.classList.toggle("active", link.getAttribute("href") === activeHref);
               });
             }
           }

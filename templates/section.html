@@ -1,1 +1,110 @@
-{% extends "index.html" %}
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock title %}
+{% block description %}{% if section.description %}{{ section.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block canonical %}{{ section.permalink | safe }}{% endblock canonical %}
+{% block og_title %}{{ section.title }} — {{ config.title }}{% endblock og_title %}
+{% block og_description %}{% if section.description %}{{ section.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
+{% block og_url %}{{ section.permalink | safe }}{% endblock og_url %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ get_url(path='@/_index.md') | safe }}">Home</a>
+    {%- for anc_path in section.ancestors %}
+      {%- if anc_path != "_index.md" %}
+        {%- set anc = get_section(path=anc_path) %}
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="{{ anc.permalink | safe }}">{{ anc.title }}</a>
+      {%- endif %}
+    {%- endfor %}
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">{{ section.title }}</span>
+  </nav>
+
+  <header class="page-head">
+    <h1 class="page-title">{{ section.title }}</h1>
+    {%- if section.description %}
+    <p class="page-deck">{{ section.description }}</p>
+    {%- endif %}
+  </header>
+
+  {%- if section.content %}
+  <div class="section-prose page-body">
+    {{ section.content | safe }}
+  </div>
+  {%- endif %}
+
+  {%- if section.path == "/math/" %}
+  <div class="category-grid">
+    {%- for sub_path in section.subsections %}
+      {%- set sub = get_section(path=sub_path) %}
+      {%- set item_count = sub.pages | length + sub.subsections | length %}
+      <section class="category-block{% if item_count > 3 %} is-wide{% endif %}" aria-labelledby="cat-{{ loop.index }}">
+        <header class="category-block-head">
+          <h2 id="cat-{{ loop.index }}" class="category-block-title">
+            <a href="{{ sub.permalink | safe }}">{{ sub.title }}</a>
+          </h2>
+          <span class="category-count">{{ item_count }}</span>
+        </header>
+
+        <ul class="category-notes-list{% if item_count > 3 %} is-two-col{% endif %}">
+          {%- for page in sub.pages %}
+          <li>
+            <a href="{{ page.permalink | safe }}">{{ page.title }}</a>
+          </li>
+          {%- endfor %}
+          {%- for unit_path in sub.subsections %}
+            {%- set unit = get_section(path=unit_path) %}
+          <li class="unit-entry">
+            <a href="{{ unit.permalink | safe }}">
+              <span>{{ unit.title }}</span>
+              <span class="unit-meta">Unit &middot; {{ unit.pages | length }} notes &rarr;</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <div class="category-grid single-flow">
+    {%- if section.pages | length > 0 %}
+    <section class="category-block is-wide">
+      <header class="category-block-head">
+        <h2 class="category-block-title">Notes in Reading Order</h2>
+        <span class="category-count">{{ section.pages | length }}</span>
+      </header>
+      <ol class="unit-ordered-list">
+        {%- for page in section.pages %}
+        <li>
+          <a href="{{ page.permalink | safe }}">{{ page.title }}</a>
+        </li>
+        {%- endfor %}
+      </ol>
+    </section>
+    {%- endif %}
+
+    {%- if section.subsections | length > 0 %}
+    <section class="category-block is-wide">
+      <header class="category-block-head">
+        <h2 class="category-block-title">Study Units</h2>
+        <span class="category-count">{{ section.subsections | length }}</span>
+      </header>
+      <ul class="category-notes-list is-two-col">
+        {%- for unit_path in section.subsections %}
+          {%- set unit = get_section(path=unit_path) %}
+        <li class="unit-entry">
+          <a href="{{ unit.permalink | safe }}">
+            <span>{{ unit.title }}</span>
+            <span class="unit-meta">{{ unit.pages | length }} notes &rarr;</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endif %}
+  </div>
+  {%- endif %}
+</div>
+{% endblock content %}

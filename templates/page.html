@@ -1,50 +1,136 @@
 {% extends "base.html" %}
+{% import "macros.html" as macros %}
 
 {% block title %}{{ page.title }} — {{ config.title }}{% endblock title %}
-{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block description %}{% if page.extra.summary %}{{ page.extra.summary }}{% elif page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block canonical %}{{ page.permalink | safe }}{% endblock canonical %}
 {% block og_title %}{{ page.title }} — {{ config.title }}{% endblock og_title %}
-{% block og_description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
+{% block og_description %}{% if page.extra.summary %}{{ page.extra.summary }}{% elif page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
 {% block og_url %}{{ page.permalink | safe }}{% endblock og_url %}
+{% block og_type %}article{% endblock og_type %}
 
 {% block content %}
-<article class="page-content">
-  <header class="page-header">
+{%- set status = page.extra.status | default(value="Verified") -%}
+{%- set summary = page.extra.summary | default(value=page.description | default(value="")) -%}
 
-    <h1>{{ page.title }}</h1>
-  </header>
-  <div class="content-wrapper">
-    <div class="page-body">
-      {{ page.content | safe }}
-    </div>
-    {% if page.toc %}
-    <aside class="sidebar-right">
-      <nav class="page-toc" aria-label="Table of contents">
-        <p class="toc-title">On this page</p>
-        <ul>
-          {% for h1 in page.toc %}
-          <li><a href="{{ h1.permalink | safe }}">{{ h1.title }}</a>
-            {% if h1.children %}
+<div class="container">
+  <article class="entry-article">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ get_url(path='@/_index.md') | safe }}">Home</a>
+      {%- for anc_path in page.ancestors %}
+        {%- if anc_path != "_index.md" %}
+          {%- set anc = get_section(path=anc_path) %}
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="{{ anc.permalink | safe }}">{{ anc.title }}</a>
+        {%- endif %}
+      {%- endfor %}
+    </nav>
+
+    <header class="entry-header">
+      <h1 class="entry-title">{{ page.title }}</h1>
+
+      {%- if page.date or page.reading_time %}
+      <p class="entry-colophon">
+        {%- if page.date %}
+        <time datetime="{{ page.date }}">{{ page.date }}</time>
+        {%- endif %}
+        {%- if page.date and page.reading_time %}
+        <span class="sep" aria-hidden="true">&middot;</span>
+        {%- endif %}
+        {%- if page.reading_time %}
+        <span>{{ page.reading_time }} min read</span>
+        {%- endif %}
+      </p>
+      {%- endif %}
+
+      {%- if summary %}
+      <div class="abstract-box" role="note" aria-label="Summary">
+        <p class="abstract-label">Summary</p>
+        <p class="abstract-text">{{ summary }}</p>
+      </div>
+      {%- endif %}
+
+      {%- if page.extra.attachments %}
+        {{ macros::attachments_bar(attachments=page.extra.attachments) }}
+      {%- endif %}
+    </header>
+
+    <div class="entry-layout{% if page.toc and page.toc | length > 0 %} has-toc{% endif %}">
+      <div class="entry-main-col">
+        {%- if page.toc and page.toc | length > 1 %}
+        <details class="mobile-toc">
+          <summary>Contents ({{ page.toc | length }} sections)</summary>
+          <nav aria-label="Mobile table of contents">
             <ul>
-              {% for h2 in h1.children %}
-              <li><a href="{{ h2.permalink | safe }}">{{ h2.title }}</a>
-                {% if h2.children %}
+              {%- for h1 in page.toc %}
+              <li>
+                <a href="{{ h1.permalink | safe }}">{{ h1.title }}</a>
+                {%- if h1.children %}
                 <ul>
-                  {% for h3 in h2.children %}
-                  <li><a href="{{ h3.permalink | safe }}">{{ h3.title }}</a></li>
-                  {% endfor %}
+                  {%- for h2 in h1.children %}
+                  <li><a href="{{ h2.permalink | safe }}">{{ h2.title }}</a></li>
+                  {%- endfor %}
                 </ul>
-                {% endif %}
+                {%- endif %}
               </li>
-              {% endfor %}
+              {%- endfor %}
             </ul>
-            {% endif %}
-          </li>
-          {% endfor %}
-        </ul>
-      </nav>
-    </aside>
-    {% endif %}
-  </div>
-</article>
+          </nav>
+        </details>
+        {%- endif %}
+
+        <div class="page-body">
+          {{ page.content | safe }}
+        </div>
+
+        {%- if page.extra.related and page.extra.related | length > 0 %}
+        <section class="related-block category-block" aria-labelledby="related-heading">
+          <header class="category-block-head">
+            <h2 id="related-heading" class="category-block-title">Related Notes</h2>
+          </header>
+          <ul class="category-notes-list">
+            {%- for rel_path in page.extra.related %}
+              {%- set rel_page = get_page(path=rel_path) %}
+            <li>
+              <a href="{{ rel_page.permalink | safe }}">{{ rel_page.title }}</a>
+            </li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- endif %}
+      </div>
+
+      {%- if page.toc and page.toc | length > 0 %}
+      <aside class="sidebar-right" aria-label="Table of contents">
+        <nav class="page-toc">
+          <p class="toc-title">Contents</p>
+          <ul>
+            {%- for h1 in page.toc %}
+            <li>
+              <a href="{{ h1.permalink | safe }}">{{ h1.title }}</a>
+              {%- if h1.children %}
+              <ul>
+                {%- for h2 in h1.children %}
+                <li>
+                  <a href="{{ h2.permalink | safe }}">{{ h2.title }}</a>
+                  {%- if h2.children %}
+                  <ul>
+                    {%- for h3 in h2.children %}
+                    <li><a href="{{ h3.permalink | safe }}">{{ h3.title }}</a></li>
+                    {%- endfor %}
+                  </ul>
+                  {%- endif %}
+                </li>
+                {%- endfor %}
+              </ul>
+              {%- endif %}
+            </li>
+            {%- endfor %}
+          </ul>
+        </nav>
+      </aside>
+      {%- endif %}
+    </div>
+  </article>
+</div>
 {% endblock content %}

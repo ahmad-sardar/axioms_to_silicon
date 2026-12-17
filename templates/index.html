@@ -1,19 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}{% if section.path == "/" %}{{ config.title }}{% else %}{{ section.title }} — {{ config.title }}{% endif %}{% endblock title %}
-{% block description %}{% if section.description %}{{ section.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
-{% block canonical %}{{ section.permalink | safe }}{% endblock canonical %}
-{% block og_title %}{% if section.path == "/" %}{{ config.title }}{% else %}{{ section.title }} — {{ config.title }}{% endif %}{% endblock og_title %}
-{% block og_description %}{% if section.description %}{{ section.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
-{% block og_url %}{{ section.permalink | safe }}{% endblock og_url %}
+{% block title %}{{ config.title }}{% endblock title %}
+{% block description %}{{ config.description }}{% endblock description %}
+{% block canonical %}{{ config.base_url | safe }}/{% endblock canonical %}
 
 {% block content %}
-<article class="page-content">
-  <header class="page-header">
-
+<div class="container">
+  <header class="home-head">
+    <h1 class="intro-title">First Principles of Machine Learning</h1>
   </header>
-  <div class="page-body {% if section.path == '/' %}home-body{% endif %}">
-    {{ section.content | safe }}
-  </div>
-</article>
+
+  <section class="pillars-section" aria-label="Topics">
+    <div class="pillars-grid">
+      <a class="pillar-block pillar-active" href="{{ get_url(path='@/math/_index.md') | safe }}">
+        <h2 class="pillar-title">Mathematics</h2>
+        <p class="pillar-desc">
+          Axioms, definitions, lemmas, theorems, proofs, corollaries, and explanations.
+        </p>
+        <span class="pillar-foot">Open notes &rarr;</span>
+      </a>
+
+      <div class="pillar-block pillar-upcoming" aria-disabled="true">
+        <h2 class="pillar-title">Applied ML &amp; Computation</h2>
+        <p class="pillar-desc">
+          Regression to multi-modal models. ASICs to GPUs.
+        </p>
+        <span class="pillar-foot">Coming soon</span>
+      </div>
+    </div>
+  </section>
+</div>
 {% endblock content %}

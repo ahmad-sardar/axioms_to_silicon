@@ -1,0 +1,30 @@
+{% macro attachments_bar(attachments) -%}
+  {%- if attachments and attachments | length > 0 %}
+  <section class="attachments-box" aria-label="Attachments and artifacts">
+    <p class="attachments-heading">Attachments &amp; Artifacts</p>
+    <ul class="attachments-list">
+      {%- for att in attachments %}
+        {%- set raw_href = att.file | default(value=att.url | default(value="#")) -%}
+        {%- set is_external = raw_href is starting_with("http://") or raw_href is starting_with("https://") -%}
+        {%- if raw_href is starting_with("/") -%}
+          {%- set resolved_href = get_url(path=raw_href | trim_start_matches(pat="/")) -%}
+        {%- else -%}
+          {%- set resolved_href = raw_href -%}
+        {%- endif -%}
+        {%- set att_type = att.type | default(value="FILE") | upper -%}
+        <li>
+          <a
+            class="attachment-link"
+            href="{{ resolved_href | safe }}"
+            {% if is_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+            {% if not is_external and (raw_href is ending_with(".ipynb") or raw_href is ending_with(".py")) %}download{% endif %}
+          >
+            <span class="attachment-kind">[{{ att_type }}]</span>
+            <span class="attachment-name">{{ att.label }}</span>
+          </a>
+        </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+{%- endmacro attachments_bar %}

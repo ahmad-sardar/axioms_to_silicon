@@ -1,5 +1,4 @@
 title = "Axioms to Silicon"
-description = "Mathematics and Machine Learning from First Principles"
 base_url = "https://www.ahmadsardar.com"
 output_dir = "docs"
 compile_sass = false
@@ -8,16 +7,19 @@ generate_sitemap = true
 default_language = "en"
 
 [slugify]
-paths = "off"
+paths = "on"
 
 [markdown]
-smart_punctuation = true
+smart_punctuation = false
 
 [markdown.highlighting]
 theme = "github-dark"
 
 [extra]
+site_author = "Ahmad Sardar"
+role = "ML Research and Engineering"
 github = "https://github.com/ahmad-sardar"
 linkedin = "https://linkedin.com/in/asardar"
 email = "mailto:ahmad@ahmadsardar.com"
-site_author = "Ahmad Sardar"
+email_address = "ahmad@ahmadsardar.com"
+cv_url = "/attachments/cv.pdf"

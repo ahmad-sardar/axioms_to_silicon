@@ -1,4 +1,5 @@
 +++
-title = "Home"
-template = "home_redirect.html"
+title = "Axioms to Silicon"
+template = "index.html"
 +++
+
